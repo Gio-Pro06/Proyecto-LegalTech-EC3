@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Pensión Alimenticia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#0A1526;
+    --navy-900:#0E1D33;
+    --navy-800:#14273F;
+    --navy-700:#20385578;
+    --navy-line:#2C4262;
+    --gold-500:#C9A227;
+    --gold-400:#D9B54D;
+    --gold-300:#E8D08A;
+    --parchment:#F3ECDD;
+    --ink:#EDEFF3;
+    --ink-muted:#93A6BE;
+    --danger:#B23A2F;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #16294436, transparent),
+      radial-gradient(1000px 700px at 100% 10%, #1a2f4c33, transparent),
+      var(--navy-950);
+    color:var(--ink);
+    font-family:'Source Sans 3', sans-serif;
+    line-height:1.5;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    letter-spacing:0.01em;
+  }
+
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  a{ color:var(--gold-400); }
+
+  /* ---------- Layout shell ---------- */
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 28px 80px;
+  }
+
+  /* ---------- Header / hero ---------- */
+  header.hero{
+    padding:56px 0 40px;
+    border-bottom:1px solid var(--navy-line);
+    display:flex;
+    gap:36px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .seal{
+    flex:0 0 auto;
+    width:104px;
+    height:104px;
+  }
+
+  .hero-copy{ flex:1 1 380px; min-width:280px; }
+
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.22em;
+    font-size:11.5px;
+    color:var(--gold-400);
+    margin:0 0 10px;
+    font-weight:600;
+  }
+
+  h1{
+    font-size:clamp(30px, 4.4vw, 46px);
+    margin:0 0 12px;
+    color:var(--parchment);
+  }
+
+  .hero-copy p{
+    color:var(--ink-muted);
+    max-width:56ch;
+    margin:0;
+    font-size:15.5px;
+  }
+
+  .legal-strip{
+    margin-top:22px;
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+    font-size:13px;
+    color:var(--ink-muted);
+  }
+  .legal-strip strong{ color:var(--gold-300); font-weight:600; }
+
+  /* ---------- Sections ---------- */
+  section{ padding:44px 0; }
+  section + section{ border-top:1px solid var(--navy-line); }
+
+  .section-title{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin:0 0 6px;
+  }
+  .section-title .tag{
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--gold-400);
+    font-weight:600;
+    font-family:'Source Sans 3', sans-serif;
+  }
+  .section-title h2{ margin:0; font-size:26px; color:var(--parchment); }
+  .section-sub{ color:var(--ink-muted); font-size:14.5px; margin:0 0 28px; max-width:60ch; }
+
+  /* ---------- Form card ---------- */
+  .card{
+    background:linear-gradient(180deg, var(--navy-800), #101F34);
+    border:1px solid var(--navy-line);
+    border-radius:6px;
+    padding:32px;
+  }
+
+  .grid-form{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:22px;
+  }
+  @media (max-width:760px){ .grid-form{ grid-template-columns:1fr; } }
+
+  .field label{
+    display:block;
+    font-size:12.5px;
+    letter-spacing:0.03em;
+    color:var(--gold-300);
+    margin-bottom:8px;
+    font-weight:600;
+  }
+
+  .field .hint{
+    display:block;
+    font-size:11.5px;
+    color:var(--ink-muted);
+    margin-top:6px;
+  }
+
+  .input-shell{
+    display:flex;
+    align-items:center;
+    background:var(--parchment);
+    border-radius:4px;
+    border:1px solid #00000022;
+    overflow:hidden;
+  }
+  .input-shell .prefix{
+    padding:12px 10px 12px 14px;
+    color:#5B4A22;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    font-weight:500;
+    background:#E8DFC6;
+    border-right:1px solid #00000015;
+  }
+  .input-shell input{
+    border:none;
+    outline:none;
+    background:transparent;
+    padding:12px 14px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:15px;
+    width:100%;
+    color:#1B2A3D;
+  }
+  .input-shell input::placeholder{ color:#8A8163; }
+
+  .field.no-prefix .input-shell{ background:var(--parchment); }
+  .field.no-prefix input{ padding:12px 14px; }
+
+  .actions{
+    margin-top:28px;
+    display:flex;
+    align-items:center;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+
+  button.calc-btn{
+    background:linear-gradient(180deg, var(--gold-400), var(--gold-500));
+    color:#241A05;
+    border:none;
+    padding:13px 28px;
+    font-size:14.5px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    border-radius:4px;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+    box-shadow:0 8px 20px -8px #C9A22766;
+  }
+  button.calc-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px -8px #C9A22788; }
+  button.calc-btn:active{ transform:translateY(0); }
+
+  #error-msg{
+    color:#E39A8F;
+    font-size:13.5px;
+    display:none;
+  }
+
+  /* ---------- Results ---------- */
+  #resultado{
+    display:none;
+  }
+
+  .result-top{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:32px;
+    align-items:center;
+  }
+  @media (max-width:820px){ .result-top{ grid-template-columns:1fr; } }
+
+  .scale-box{
+    background:var(--navy-800);
+    border:1px solid var(--navy-line);
+    border-radius:6px;
+    padding:20px 16px 8px;
+    text-align:center;
+  }
+  .scale-box .cap{
+    font-size:11.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--ink-muted);
+    margin-bottom:6px;
+  }
+
+  .metrics{ display:flex; flex-direction:column; gap:14px; }
+
+  .metric-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:14px 18px;
+    background:var(--navy-800);
+    border:1px solid var(--navy-line);
+    border-radius:5px;
+  }
+  .metric-row .label{ font-size:13.5px; color:var(--ink-muted); }
+  .metric-row .value{ font-family:'IBM Plex Mono', monospace; font-size:17px; color:var(--parchment); font-weight:500; }
+  .metric-row.highlight{
+    border-color:var(--gold-500);
+    background:linear-gradient(180deg, #1B2E48, #14273F);
+  }
+  .metric-row.highlight .value{ color:var(--gold-300); font-size:19px; }
+
+  .alert{
+    margin-top:22px;
+    display:none;
+    gap:14px;
+    padding:18px 20px;
+    border-radius:5px;
+    background:#2C160F;
+    border:1px solid var(--danger);
+  }
+  .alert .icon{
+    flex:0 0 auto;
+    width:22px; height:22px;
+    margin-top:2px;
+  }
+  .alert p{ margin:0; font-size:14px; color:#F2C9C0; }
+  .alert strong{ color:#FFD9CC; }
+
+  .ok-note{
+    margin-top:22px;
+    display:none;
+    padding:16px 20px;
+    border-radius:5px;
+    background:#0F2A22;
+    border:1px solid #2E7D5A;
+    font-size:13.5px;
+    color:#BFE7D5;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:36px 0 0;
+    border-top:1px solid var(--navy-line);
+    display:flex;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+  footer .team-title{
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold-400);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  footer ul{
+    list-style:none;
+    margin:0; padding:0;
+    columns:2;
+    column-gap:36px;
+    font-size:13px;
+    color:var(--ink-muted);
+  }
+  footer li{ margin-bottom:6px; break-inside:avoid; }
+  footer .note{ font-size:12px; color:#5E7086; max-width:340px; }
+
+  ::selection{ background:var(--gold-500); color:#1B1300; }
+
+  @media (prefers-reduced-motion: reduce){
+    * { transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <svg class="seal" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" stroke="#C9A227" stroke-width="1.4" opacity="0.7"/>
+      <circle cx="50" cy="50" r="41" stroke="#8A6E1F" stroke-width="1" opacity="0.5"/>
+      <line x1="50" y1="18" x2="50" y2="70" stroke="#E8D08A" stroke-width="1.6"/>
+      <line x1="26" y1="30" x2="74" y2="30" stroke="#E8D08A" stroke-width="1.6"/>
+      <circle cx="50" cy="16" r="2.4" fill="#E8D08A"/>
+      <path d="M26 30 L18 46 A8 8 0 0 0 34 46 Z" stroke="#E8D08A" stroke-width="1.3" fill="none"/>
+      <path d="M74 30 L66 46 A8 8 0 0 0 82 46 Z" stroke="#E8D08A" stroke-width="1.3" fill="none"/>
+      <line x1="50" y1="70" x2="38" y2="80" stroke="#E8D08A" stroke-width="1.6"/>
+      <line x1="50" y1="70" x2="62" y2="80" stroke="#E8D08A" stroke-width="1.6"/>
+    </svg>
+    <div class="hero-copy">
+      <p class="eyebrow">Herramienta para práctica legal</p>
+      <h1>Calculadora de Pensión Alimenticia</h1>
+      <p>Estima el monto de pensión de alimentos a partir de una cifra solicitada en soles, y verifica en el acto si se encuentra dentro del límite legal referencial del 60% del ingreso del obligado.</p>
+      <div class="legal-strip">
+        <span>Límite aplicado: <strong>60% del ingreso mensual</strong></span>
+        <span>Moneda: <strong>Soles (S/)</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <section id="datos">
+    <div class="section-title"><span class="tag">01</span><h2>Datos del caso</h2></div>
+    <p class="section-sub">Completa los montos declarados por las partes. El cálculo se hace al instante, sin recargar la página.</p>
+
+    <div class="card">
+      <div class="grid-form">
+        <div class="field">
+          <label for="ingreso">Ingreso mensual del obligado</label>
+          <div class="input-shell">
+            <span class="prefix">S/</span>
+            <input type="number" id="ingreso" placeholder="3,500.00" min="0" step="0.01">
+          </div>
+          <span class="hint">Sueldo o ingreso neto declarado.</span>
+        </div>
+
+        <div class="field">
+          <label for="monto">Monto de pensión solicitado</label>
+          <div class="input-shell">
+            <span class="prefix">S/</span>
+            <input type="number" id="monto" placeholder="900.00" min="0" step="0.01">
+          </div>
+          <span class="hint">Cifra exacta pedida por la parte demandante.</span>
+        </div>
+
+        <div class="field no-prefix">
+          <label for="hijos">Número de hijos</label>
+          <div class="input-shell">
+            <input type="number" id="hijos" placeholder="2" min="1" step="1">
+          </div>
+          <span class="hint">La pensión final se divide en partes iguales entre los hijos.</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="calc-btn" onclick="calcular()">Calcular pensión</button>
+        <span id="error-msg">Ingresa un ingreso mensual mayor a cero y un monto solicitado válido.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultado-section">
+    <div class="section-title"><span class="tag">02</span><h2>Resultado</h2></div>
+    <p class="section-sub">La balanza refleja, a escala, cómo queda repartido el ingreso entre la pensión y lo que conserva el obligado.</p>
+
+    <div id="resultado">
+      <div class="result-top">
+        <div class="scale-box">
+          <div class="cap">Distribución del ingreso</div>
+          <svg id="balanza" viewBox="0 0 260 200" width="100%" style="max-width:280px">
+            <line x1="130" y1="170" x2="130" y2="184" stroke="#2C4262" stroke-width="6" stroke-linecap="round"/>
+            <line x1="100" y1="184" x2="160" y2="184" stroke="#2C4262" stroke-width="6" stroke-linecap="round"/>
+            <line x1="130" y1="40" x2="130" y2="170" stroke="#8A6E1F" stroke-width="4"/>
+            <circle cx="130" cy="38" r="5" fill="#E8D08A"/>
+
+            <g id="beam" style="transform-origin:130px 40px; transition:transform 1s cubic-bezier(.22,1,.36,1);">
+              <line x1="30" y1="40" x2="230" y2="40" stroke="#E8D08A" stroke-width="3"/>
+              <line x1="40" y1="40" x2="40" y2="88" stroke="#8A6E1F" stroke-width="1.6"/>
+              <line x1="40" y1="40" x2="10" y2="88" stroke="#8A6E1F" stroke-width="1.6"/>
+              <path d="M6 88 Q40 112 74 88" stroke="#C9A227" stroke-width="2.4" fill="none"/>
+              <text x="40" y="130" text-anchor="middle" fill="#E8D08A" font-size="11" font-family="Source Sans 3, sans-serif">Pensión</text>
+
+              <line x1="220" y1="40" x2="220" y2="88" stroke="#8A6E1F" stroke-width="1.6"/>
+              <line x1="220" y1="40" x2="190" y2="88" stroke="#8A6E1F" stroke-width="1.6"/>
+              <path d="M186 88 Q220 112 254 88" stroke="#C9A227" stroke-width="2.4" fill="none"/>
+              <text x="220" y="130" text-anchor="middle" fill="#E8D08A" font-size="11" font-family="Source Sans 3, sans-serif">Restante</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-row"><span class="label">Ingreso mensual declarado</span><span class="value mono" id="v-ingreso">S/ 0.00</span></div>
+          <div class="metric-row"><span class="label">Monto solicitado</span><span class="value mono" id="v-monto">S/ 0.00</span></div>
+          <div class="metric-row"><span class="label">Porcentaje que representa lo solicitado</span><span class="value mono" id="v-porc-solicitado">0.00%</span></div>
+          <div class="metric-row highlight"><span class="label">Pensión a aplicar</span><span class="value mono" id="v-pension-final">S/ 0.00</span></div>
+          <div class="metric-row" id="fila-por-hijo"><span class="label">Pensión por hijo (<span id="v-hijos-label">1</span>)</span><span class="value mono" id="v-pension-por-hijo">S/ 0.00</span></div>
+          <div class="metric-row"><span class="label">Ingreso restante del obligado</span><span class="value mono" id="v-restante">S/ 0.00</span></div>
+        </div>
+      </div>
+
+      <div class="alert" id="alerta-limite">
+        <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 3 L22 20 H2 Z" stroke="#E39A8F" stroke-width="1.6" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="14" stroke="#E39A8F" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#E39A8F"/></svg>
+        <p><strong>El monto solicitado supera el límite legal.</strong> No es viable fijar una pensión superior al 60% del ingreso mensual. Se aplicó el tope legal de <span id="v-limite-legal" class="mono">S/ 0.00</span>, equivalente al 60% del ingreso declarado.</p>
+      </div>
+
+      <div class="ok-note" id="nota-viable">
+        El monto solicitado se encuentra dentro del límite legal del 60% del ingreso mensual. No requiere ajuste.
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>
+      <div class="team-title">Colaboradores del proyecto</div>
+      <ul>
+        <li>Calderón Brito, Giovanni Felipe</li>
+        <li>Mendoza Girón, Adriana Leticia</li>
+        <li>Rueda Quiroz, Naomi Lucerito</li>
+        <li>Serratty Miguel, Karla Dalila de los Ángeles</li>
+        <li>Romaní Bonifaz, Diego Marcelo</li>
+        <li>Ramos Estrada, Yanina Luz</li>
+      </ul>
+    </div>
+    <p class="note">Resultado referencial con fines académicos. No sustituye la evaluación de un profesional del derecho ni una resolución judicial.</p>
+  </footer>
+
+</div>
+
+<script>
+function formatoSoles(n){
+  return 'S/ ' + n.toLocaleString('es-PE', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function calcular(){
+  const ingreso = parseFloat(document.getElementById('ingreso').value);
+  const monto = parseFloat(document.getElementById('monto').value);
+  const hijos = parseInt(document.getElementById('hijos').value);
+  const errorMsg = document.getElementById('error-msg');
+  const resultado = document.getElementById('resultado');
+
+  if(isNaN(ingreso) || ingreso <= 0 || isNaN(monto) || monto < 0 || isNaN(hijos) || hijos < 1){
+    errorMsg.textContent = 'Ingresa un ingreso mensual mayor a cero, un monto solicitado válido y al menos 1 hijo.';
+    errorMsg.style.display = 'inline';
+    resultado.style.display = 'none';
+    return;
+  }
+  errorMsg.style.display = 'none';
+
+  const limiteMonto = ingreso * 0.6;
+  const excede = monto > limiteMonto;
+  const pensionFinal = excede ? limiteMonto : monto;
+  const restante = ingreso - pensionFinal;
+  const porcentajeSolicitado = (monto / ingreso) * 100;
+
+  document.getElementById('v-ingreso').textContent = formatoSoles(ingreso);
+  document.getElementById('v-monto').textContent = formatoSoles(monto);
+  document.getElementById('v-porc-solicitado').textContent = porcentajeSolicitado.toFixed(2) + '%';
+  document.getElementById('v-pension-final').textContent = formatoSoles(pensionFinal);
+  document.getElementById('v-restante').textContent = formatoSoles(restante);
+  document.getElementById('v-limite-legal').textContent = formatoSoles(limiteMonto);
+
+  const pensionPorHijo = pensionFinal / hijos;
+  document.getElementById('v-hijos-label').textContent = hijos;
+  document.getElementById('v-pension-por-hijo').textContent = formatoSoles(pensionPorHijo);
+
+  document.getElementById('alerta-limite').style.display = excede ? 'flex' : 'none';
+  document.getElementById('nota-viable').style.display = excede ? 'none' : 'block';
+
+  const maxDeg = 16;
+  const angulo = Math.max(-maxDeg, Math.min(maxDeg, ((restante - pensionFinal) / ingreso) * maxDeg * 2));
+  document.getElementById('beam').style.transform = 'rotate(' + angulo.toFixed(2) + 'deg)';
+
+  resultado.style.display = 'block';
+  resultado.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+</script>
+
+</body>
+</html>
